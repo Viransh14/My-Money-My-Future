@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Financial Roadmap (Age 19 to 35) — My Money, My Future</title>
+  <style>
+    :root { --bg:#F8F7F2; --surface:#FFFFFF; --ink:#18251E; --muted:#626B64; --forest:#234D3C; --brass:#B58B48; --rule:#E1E5DE; --brass-bg:#F5EFE3; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); padding:16px; line-height:1.45; }
+    .card { background:var(--surface); border:1px solid var(--rule); border-radius:8px; padding:18px; max-width:860px; margin:0 auto; }
+    h2 { font-family:Georgia,serif; font-size:20px; font-weight:400; margin-bottom:4px; }
+    .badge { display:inline-block; background:var(--brass-bg); color:#7A5B26; border:1px solid rgba(181,139,72,.35); border-radius:99px; padding:2px 9px; font-size:11px; margin-bottom:10px; }
+    .inputs { display:grid; grid-template-columns:repeat(auto-fit,minmax(145px,1fr)); gap:10px; margin:10px 0 14px; }
+    label { display:block; font-size:11px; color:var(--muted); margin-bottom:3px; font-weight:600; }
+    input { width:100%; border:1px solid var(--rule); border-radius:5px; padding:6px 8px; font-size:12.5px; font-variant-numeric:tabular-nums; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:10px; margin-bottom:12px; }
+    .kpi { background:var(--bg); border:1px solid var(--rule); border-radius:6px; padding:10px 12px; }
+    .kpi span { display:block; font-size:11px; color:var(--muted); }
+    .kpi strong { display:block; font-family:Georgia,serif; font-size:20px; font-weight:400; margin-top:3px; font-variant-numeric:tabular-nums; color:var(--forest); }
+    .tbl-wrap { max-height:250px; overflow:auto; border:1px solid var(--rule); border-radius:6px; }
+    table { width:100%; border-collapse:collapse; font-size:12px; }
+    th, td { border-bottom:1px solid var(--rule); padding:6px 8px; text-align:right; font-variant-numeric:tabular-nums; }
+    th { background:var(--bg); color:var(--muted); position:sticky; top:0; }
+    th:first-child, td:first-child { text-align:left; font-weight:600; }
+    .note { font-size:11px; color:var(--muted); margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>My Financial Future Roadmap (Age 19–35)</h2>
+    <span class="badge">CTC vs gross unspecified · Graduation age editable (default 22)</span>
+    <div class="inputs">
+      <div><label for="gradAge">Graduation Age</label><input id="gradAge" type="number" min="19" max="30" step="1" value="22" /></div>
+      <div><label for="gross">Starting Comp. / yr (₹)</label><input id="gross" type="number" min="0" step="50000" value="1400000" /></div>
+      <div><label for="ratio">Take-Home Ratio (%)</label><input id="ratio" type="number" min="0" max="100" value="80" /></div>
+      <div><label for="growth">Salary Growth (%)</label><input id="growth" type="number" min="-10" max="30" step="0.5" value="8" /></div>
+      <div><label for="exp">Monthly Expenses (₹)</label><input id="exp" type="number" min="0" step="1000" value="40000" /></div>
+      <div><label for="infl">Expense Inflation (%)</label><input id="infl" type="number" min="0" max="20" step="0.5" value="6" /></div>
+      <div><label for="save">Savings Rate (% net)</label><input id="save" type="number" min="0" max="90" value="25" /></div>
+      <div><label for="ret">Assumed Return (%)</label><input id="ret" type="number" min="-20" max="30" step="0.5" value="10" /></div>
+      <div><label for="assets">Starting Assets (₹)</label><input id="assets" type="number" min="0" step="10000" value="0" /></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><span>Est. Net Worth at Age 35</span><strong id="kNw">₹0</strong></div>
+      <div class="kpi"><span>Cumulative Contributions</span><strong id="kContrib" style="color:#18251E">₹0</strong></div>
+      <div class="kpi"><span>Annual Expenses at Age 35</span><strong id="kExp" style="color:#B58B48">₹0</strong></div>
+    </div>
+    <div class="tbl-wrap">
+      <table>
+        <thead><tr><th>Age</th><th>Annual Comp.</th><th>Est. Take-Home</th><th>Expenses</th><th>Contribution</th><th>Net Worth</th></tr></thead>
+        <tbody id="rows"></tbody>
+      </table>
+    </div>
+    <p class="note">Illustrative projections only (not guaranteed). Ages before Graduation Age show ₹0 salary. Target range: ₹10L (conservative), ₹14L (base midpoint), ₹18L (optimistic).</p>
+  </div>
+  <script>
+    (function () {
+      function inr(v) { return '₹' + Math.round(v).toLocaleString('en-IN'); }
+      function render() {
+        var gradAge = Math.max(19, Math.min(35, Math.round(Number(document.getElementById('gradAge').value) || 22)));
+        var gross = Math.max(0, Number(document.getElementById('gross').value) || 0);
+        var ratio = Math.max(0, Math.min(100, Number(document.getElementById('ratio').value) || 0)) / 100;
+        var gr = Math.max(-20, Math.min(40, Number(document.getElementById('growth').value) || 0)) / 100;
+        var expAnn = Math.max(0, Number(document.getElementById('exp').value) || 0) * 12;
+        var inf = Math.max(0, Math.min(25, Number(document.getElementById('infl').value) || 0)) / 100;
+        var sr = Math.max(0, Math.min(95, Number(document.getElementById('save').value) || 0)) / 100;
+        var ret = Math.max(-30, Math.min(35, Number(document.getElementById('ret').value) || 0)) / 100;
+        var assets = Math.max(0, Number(document.getElementById('assets').value) || 0);
+        var contribTotal = 0;
+        var html = '';
+        var finalExp = 0;
+
+        for (var age = 19; age <= 35; age++) {
+          var isWorking = age >= gradAge;
+          var wy = Math.max(0, age - gradAge);
+          var g = isWorking ? gross * Math.pow(1 + gr, wy) : 0;
+          var net = g * ratio;
+          var e = isWorking ? expAnn * Math.pow(1 + inf, wy) : 0;
+          var avail = Math.max(0, net - e);
+          var c = isWorking ? Math.min(net * sr, avail) : 0;
+          if (isWorking) {
+            assets = assets * (1 + ret) + c;
+            contribTotal += c;
+          }
+          finalExp = e;
+          html += '<tr><td>' + age + '</td><td>' + inr(g) + '</td><td>' + inr(net) + '</td><td>' + inr(e) + '</td><td>' + inr(c) + '</td><td>' + inr(assets) + '</td></tr>';
+        }
+        document.getElementById('rows').innerHTML = html;
+        document.getElementById('kNw').textContent = inr(assets);
+        document.getElementById('kContrib').textContent = inr(contribTotal);
+        document.getElementById('kExp').textContent = inr(finalExp);
+      }
+      ['gradAge','gross','ratio','growth','exp','infl','save','ret','assets'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', render);
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>

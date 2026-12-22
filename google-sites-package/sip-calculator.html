@@ -1,0 +1,120 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SIP & Compound Growth Calculator — My Money, My Future</title>
+  <style>
+    :root { --bg:#F8F7F2; --surface:#FFFFFF; --ink:#18251E; --muted:#626B64; --forest:#234D3C; --brass:#B58B48; --rule:#E1E5DE; --loss:#9E3A34; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); padding:16px; line-height:1.45; }
+    .card { background:var(--surface); border:1px solid var(--rule); border-radius:8px; padding:18px; max-width:780px; margin:0 auto; }
+    h2 { font-family:Georgia,serif; font-size:20px; font-weight:400; margin-bottom:4px; }
+    .sub { font-size:12px; color:var(--muted); margin-bottom:12px; }
+    .inputs { display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:10px; margin-bottom:14px; }
+    label { display:block; font-size:11px; color:var(--muted); margin-bottom:3px; font-weight:600; }
+    input { width:100%; border:1px solid var(--rule); border-radius:5px; padding:6px 8px; font-size:13px; font-variant-numeric:tabular-nums; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:10px; margin-bottom:14px; }
+    .kpi { background:var(--bg); border:1px solid var(--rule); border-radius:6px; padding:10px 12px; }
+    .kpi span { display:block; font-size:11px; color:var(--muted); }
+    .kpi strong { display:block; font-family:Georgia,serif; font-size:19px; font-weight:400; margin-top:3px; font-variant-numeric:tabular-nums; }
+    table { width:100%; border-collapse:collapse; font-size:12px; margin-top:10px; }
+    th, td { border-bottom:1px solid var(--rule); padding:6px; text-align:left; }
+    th.num, td.num { text-align:right; font-variant-numeric:tabular-nums; }
+    svg { width:100%; height:170px; display:block; margin-top:8px; background:var(--bg); border:1px solid var(--rule); border-radius:6px; }
+    .note { font-size:11px; color:var(--muted); margin-top:8px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Compound Growth &amp; SIP Calculator</h2>
+    <p class="sub">End-of-month contributions: FV = P(1+r)^n + C[((1+r)^n − 1)/r], nominal monthly r = annual ÷ 12. Returns are assumptions, not guarantees.</p>
+    <div class="inputs">
+      <div><label for="p">Initial (₹)</label><input id="p" type="number" min="0" step="5000" value="25000" /></div>
+      <div><label for="c">Monthly SIP (₹)</label><input id="c" type="number" min="0" step="500" value="5000" /></div>
+      <div><label for="r">Assumed Return (% p.a.)</label><input id="r" type="number" min="-50" max="50" step="0.5" value="10" /></div>
+      <div><label for="y">Years</label><input id="y" type="number" min="0" max="60" step="1" value="15" /></div>
+      <div><label for="inf">Inflation (%)</label><input id="inf" type="number" min="0" max="30" step="0.5" value="6" /></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><span>Total Contributed</span><strong id="kContrib">₹0</strong></div>
+      <div class="kpi"><span>Est. Future Value</span><strong id="kFv" style="color:#234D3C">₹0</strong></div>
+      <div class="kpi"><span>Est. Growth / Gain</span><strong id="kGain">₹0</strong></div>
+      <div class="kpi"><span>Inflation-Adjusted</span><strong id="kReal">₹0</strong></div>
+    </div>
+    <svg id="chart" viewBox="0 0 600 170" preserveAspectRatio="none" aria-label="Growth chart"></svg>
+    <table aria-label="Scenario comparison">
+      <thead><tr><th>Scenario (Assumed)</th><th class="num">Return</th><th class="num">Est. Future Value</th><th class="num">Real Value</th></tr></thead>
+      <tbody id="scenBody"></tbody>
+    </table>
+    <p class="note">Green line = Estimated nominal value; Brass dashed = Inflation-adjusted; Grey = Total contributed.</p>
+  </div>
+  <script>
+    (function () {
+      function inr(v) {
+        if (!isFinite(v)) return '₹0';
+        return (v < 0 ? '−' : '') + '₹' + Math.round(Math.abs(v)).toLocaleString('en-IN');
+      }
+      function fvCalc(P, C, annualPct, months) {
+        var r = annualPct / 100 / 12;
+        if (months <= 0) return P;
+        if (Math.abs(r) < 1e-12) return P + C * months;
+        var f = Math.pow(1 + r, months);
+        return P * f + C * ((f - 1) / r);
+      }
+      function render() {
+        var P = Math.max(0, Number(document.getElementById('p').value) || 0);
+        var C = Math.max(0, Number(document.getElementById('c').value) || 0);
+        var ann = Math.max(-50, Math.min(50, Number(document.getElementById('r').value) || 0));
+        var yrs = Math.max(0, Math.min(60, Number(document.getElementById('y').value) || 0));
+        var inf = Math.max(0, Math.min(30, Number(document.getElementById('inf').value) || 0)) / 100;
+        var n = Math.round(yrs * 12);
+        var contrib = P + C * n;
+        var fv = fvCalc(P, C, ann, n);
+        var real = inf > 0 ? fv / Math.pow(1 + inf, n / 12) : fv;
+
+        document.getElementById('kContrib').textContent = inr(contrib);
+        document.getElementById('kFv').textContent = inr(fv);
+        var kg = document.getElementById('kGain');
+        kg.textContent = inr(fv - contrib);
+        kg.style.color = (fv - contrib) < 0 ? '#9E3A34' : '#2D6A4F';
+        document.getElementById('kReal').textContent = inr(real);
+
+        // Simple inline SVG chart
+        var svg = document.getElementById('chart');
+        var pts = [];
+        var steps = Math.max(1, Math.min(30, Math.ceil(yrs)));
+        var maxVal = 1;
+        for (var i = 0; i <= steps; i++) {
+          var m = Math.round((i / steps) * n);
+          var cVal = P + C * m;
+          var fVal = fvCalc(P, C, ann, m);
+          var rVal = inf > 0 ? fVal / Math.pow(1 + inf, m / 12) : fVal;
+          maxVal = Math.max(maxVal, cVal, fVal, rVal);
+          pts.push({ c: cVal, f: fVal, r: rVal });
+        }
+        function poly(key) {
+          return pts.map(function (pt, idx) {
+            var x = 16 + (idx / steps) * 568;
+            var y = 154 - (Math.max(0, pt[key]) / maxVal) * 136;
+            return x.toFixed(1) + ',' + y.toFixed(1);
+          }).join(' ');
+        }
+        svg.innerHTML =
+          '<polyline fill="none" stroke="#626B64" stroke-width="1.6" points="' + poly('c') + '"/>' +
+          '<polyline fill="none" stroke="#B58B48" stroke-width="2" stroke-dasharray="5 4" points="' + poly('r') + '"/>' +
+          '<polyline fill="none" stroke="#234D3C" stroke-width="2.5" points="' + poly('f') + '"/>';
+
+        var scens = [{ l: 'Conservative', r: 6 }, { l: 'Moderate', r: 10 }, { l: 'Optimistic', r: 13 }];
+        document.getElementById('scenBody').innerHTML = scens.map(function (s) {
+          var sfv = fvCalc(P, C, s.r, n);
+          var sreal = inf > 0 ? sfv / Math.pow(1 + inf, n / 12) : sfv;
+          return '<tr><td>' + s.l + '</td><td class="num">' + s.r + '% p.a.</td><td class="num">' + inr(sfv) + '</td><td class="num">' + inr(sreal) + '</td></tr>';
+        }).join('');
+      }
+      ['p','c','r','y','inf'].forEach(function (id) { document.getElementById(id).addEventListener('input', render); });
+      render();
+    })();
+  </script>
+</body>
+</html>

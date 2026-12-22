@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Life-Stage Insurance Checklist — My Money, My Future</title>
+  <style>
+    :root { --bg:#F8F7F2; --surface:#FFFFFF; --ink:#18251E; --muted:#626B64; --forest:#234D3C; --brass:#B58B48; --rule:#E1E5DE; --tint:#EBF0ED; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); padding:16px; line-height:1.45; }
+    .card { background:var(--surface); border:1px solid var(--rule); border-radius:8px; padding:18px; max-width:740px; margin:0 auto; }
+    .head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+    h2 { font-family:Georgia,serif; font-size:20px; font-weight:400; }
+    .pill { background:var(--tint); color:var(--forest); font-size:11px; font-weight:600; padding:3px 10px; border-radius:99px; }
+    h3 { font-size:11px; text-transform:uppercase; letter-spacing:.08em; color:var(--brass); margin:14px 0 6px; }
+    ul { list-style:none; border:1px solid var(--rule); border-radius:6px; overflow:hidden; }
+    li { padding:8px 10px; border-bottom:1px solid var(--rule); background:var(--bg); font-size:12.5px; }
+    li:last-child { border-bottom:none; }
+    label { display:flex; gap:8px; align-items:flex-start; cursor:pointer; }
+    input[type=checkbox] { margin-top:3px; accent-color:var(--forest); }
+    .done { text-decoration:line-through; color:var(--muted); }
+    .note { font-size:11px; color:var(--muted); margin-top:12px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="head">
+      <h2>Life-Stage Insurance Checklist</h2>
+      <span class="pill" id="count">0 of 8 reviewed</span>
+    </div>
+    <div id="list"></div>
+    <p class="note">No existing personal coverage is assumed. Verify policy documents, exclusions, waiting periods, and Customer Information Sheets (CIS) directly with insurers.</p>
+  </div>
+  <script>
+    (function () {
+      var KEY = 'mmmf_widget_ins_v1';
+      var groups = [
+        { stage: 'Current Student Life', items: [
+          'Confirm family floater health insurance inclusion and sum insured.',
+          'Review university/student accident or medical coverage terms.'
+        ]},
+        { stage: 'First Employment', items: [
+          'Review employer group health cover limits and room-rent sub-limits.',
+          'Evaluate buying an individual base health policy early.',
+          'Consider personal accident / disability cover for earning protection.'
+        ]},
+        { stage: 'Independent Living', items: [
+          'Verify nominee details across bank, PF, deposit, and insurance records.',
+          'Reassess health sum insured against medical inflation.'
+        ]},
+        { stage: 'Future Family Responsibilities', items: [
+          'Evaluate pure term life insurance once dependents or major debts exist.'
+        ]}
+      ];
+      var checked = {};
+      try { checked = JSON.parse(localStorage.getItem(KEY) || '{}'); } catch (e) {}
+      function save() { try { localStorage.setItem(KEY, JSON.stringify(checked)); } catch (e) {} }
+      function render() {
+        var total = 0, done = 0;
+        var root = document.getElementById('list');
+        root.innerHTML = '';
+        groups.forEach(function (g, gi) {
+          var h = document.createElement('h3');
+          h.textContent = g.stage;
+          root.appendChild(h);
+          var ul = document.createElement('ul');
+          g.items.forEach(function (txt, ii) {
+            var id = gi + '-' + ii;
+            total++;
+            if (checked[id]) done++;
+            var li = document.createElement('li');
+            li.innerHTML = '<label><input type="checkbox" ' + (checked[id] ? 'checked' : '') + ' /><span class="' + (checked[id] ? 'done' : '') + '">' + txt + '</span></label>';
+            li.querySelector('input').addEventListener('change', function (e) {
+              checked[id] = e.target.checked;
+              save(); render();
+            });
+            ul.appendChild(li);
+          });
+          root.appendChild(ul);
+        });
+        document.getElementById('count').textContent = done + ' of ' + total + ' reviewed';
+      }
+      render();
+    })();
+  </script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Inflation Calculator — My Money, My Future</title>
+  <style>
+    :root { --bg:#F8F7F2; --surface:#FFFFFF; --ink:#18251E; --muted:#626B64; --forest:#234D3C; --brass:#B58B48; --rule:#E1E5DE; --loss:#9E3A34; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); padding:16px; line-height:1.45; }
+    .card { background:var(--surface); border:1px solid var(--rule); border-radius:8px; padding:18px; max-width:680px; margin:0 auto; }
+    h2 { font-family:Georgia,serif; font-size:20px; font-weight:400; margin-bottom:4px; }
+    .sub { font-size:12px; color:var(--muted); margin-bottom:12px; }
+    .inputs { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin-bottom:14px; }
+    label { display:block; font-size:11px; color:var(--muted); margin-bottom:3px; font-weight:600; }
+    input { width:100%; border:1px solid var(--rule); border-radius:5px; padding:6px 8px; font-size:13px; font-variant-numeric:tabular-nums; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(165px,1fr)); gap:10px; }
+    .kpi { background:var(--bg); border:1px solid var(--rule); border-radius:6px; padding:12px; }
+    .kpi span { display:block; font-size:11px; color:var(--muted); }
+    .kpi strong { display:block; font-family:Georgia,serif; font-size:20px; font-weight:400; margin-top:4px; font-variant-numeric:tabular-nums; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Inflation Impact Calculator</h2>
+    <p class="sub">Formula: Future Cost = Current Cost × (1 + Inflation Rate)^Years</p>
+    <div class="inputs">
+      <div><label for="cost">Current Cost (₹)</label><input id="cost" type="number" min="0" step="5000" value="50000" /></div>
+      <div><label for="rate">Annual Inflation (%)</label><input id="rate" type="number" min="-10" max="30" step="0.5" value="6" /></div>
+      <div><label for="yrs">Years</label><input id="yrs" type="number" min="0" max="80" step="1" value="10" /></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><span>Future Equivalent Cost</span><strong id="outFut" style="color:#234D3C">₹0</strong></div>
+      <div class="kpi"><span>Cumulative Increase</span><strong id="outInc">₹0</strong></div>
+      <div class="kpi"><span>Today’s Purchasing Power</span><strong id="outPow" style="color:#9E3A34">₹0</strong></div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      function inr(v) { return '₹' + Math.round(v).toLocaleString('en-IN'); }
+      function render() {
+        var c = Math.max(0, Number(document.getElementById('cost').value) || 0);
+        var r = Math.max(-20, Math.min(50, Number(document.getElementById('rate').value) || 0)) / 100;
+        var y = Math.max(0, Math.min(80, Number(document.getElementById('yrs').value) || 0));
+        var f = Math.pow(1 + r, y);
+        var fut = c * f;
+        var pct = c > 0 ? ((fut - c) / c) * 100 : 0;
+        document.getElementById('outFut').textContent = inr(fut);
+        document.getElementById('outInc').textContent = inr(fut - c) + ' (' + pct.toFixed(1) + '%)';
+        document.getElementById('outPow').textContent = inr(f > 0 ? c / f : 0);
+      }
+      ['cost','rate','yrs'].forEach(function (id) { document.getElementById(id).addEventListener('input', render); });
+      render();
+    })();
+  </script>
+</body>
+</html>

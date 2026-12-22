@@ -1,0 +1,91 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    background-color: #F8F7F2;
+    color: #18251E;
+  }
+
+  body {
+    overflow-x: hidden;
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  h1, h2, h3 {
+    font-family: Georgia, "Iowan Old Style", "Palatino Linotype", Palatino, "Times New Roman", serif;
+    letter-spacing: -0.015em;
+  }
+
+  :focus-visible {
+    outline: 2px solid #234D3C;
+    outline-offset: 2px;
+  }
+
+  input[type='number'] {
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@layer components {
+  .tabular-nums {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .editorial-card {
+    @apply bg-surface border border-rule rounded-card;
+  }
+
+  .field-input {
+    @apply w-full bg-surface border border-rule rounded-input px-3 py-2 text-sm text-ink transition-colors focus:border-forest focus:outline-none focus:ring-2 focus:ring-forest/15;
+  }
+
+  .field-label {
+    @apply block text-xs font-medium text-muted mb-1;
+  }
+
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-input bg-forest px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-forest-light focus-visible:outline-forest disabled:opacity-50;
+  }
+
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-input border border-rule bg-surface px-4 py-2 text-sm font-medium text-ink transition-colors hover:border-forest/40 hover:bg-forest-tint/40;
+  }
+
+  .illustrative-badge {
+    @apply inline-flex items-center gap-1.5 rounded-full border border-brass/35 bg-brass-tint px-2.5 py-0.5 text-[11px] font-medium tracking-wide text-[#7A5B26];
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+@media print {
+  header, aside, nav, .no-print {
+    display: none !important;
+  }
+  body, html {
+    background: #FFFFFF !important;
+    color: #000000 !important;
+  }
+  main {
+    margin: 0 !important;
+    padding: 0 !important;
+    max-width: 100% !important;
+  }
+  .editorial-card {
+    break-inside: avoid;
+    border-color: #CBD5E1 !important;
+    box-shadow: none !important;
+  }
+}

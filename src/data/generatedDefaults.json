@@ -1,0 +1,386 @@
+{
+  "dataModeLabel": "personal",
+  "referenceDate": "2026-12-22",
+  "studentProfile": {
+    "name": "Viransh Jain",
+    "age": 19,
+    "institution": "VIT Chennai",
+    "programme": "B.Tech Computer Science and Engineering",
+    "livingArrangement": "University hostel",
+    "courseName": "Personal Wealth Management",
+    "courseCode": "BAMGT221",
+    "selectedOption": "Assignment 5 — Google Site: My Financial Life Plan",
+    "deadline": "10 January 2027",
+    "careerInterests": [
+      "Artificial Intelligence",
+      "Data Science",
+      "Software Development",
+      "Entrepreneurship"
+    ],
+    "preferredCities": [
+      "Bangalore",
+      "Delhi",
+      "Hyderabad"
+    ],
+    "expectedGraduationAgeAssumption": 22
+  },
+  "statements": {
+    "financialHabits": "I primarily spend money on food, academic requirements and personal expenses. I try to avoid unnecessary purchases and aim to save approximately 20% of my monthly allowance. I also want to improve my budgeting and investment habits.",
+    "entrepreneurship": "I aspire to establish a scalable technology-based business focused on artificial intelligence, software solutions and digital services. I aim to start with minimal investment and gradually expand the business using generated revenue.",
+    "insurance": "I have a basic understanding of health insurance and its importance in protecting individuals against unexpected medical expenses. I am aware of concepts such as premiums, coverage, cashless hospitalization and exclusions, but would like to develop a better understanding before purchasing an independent policy."
+  },
+  "clarificationsPending": [
+    "Expected starting annual compensation (₹10,00,000–₹18,00,000) has not been specified as CTC vs. gross salary — disclosed as an editable assumption."
+  ],
+  "visionStatement": "As a 19-year-old B.Tech CSE student living in the VIT Chennai hostel, my goal is to manage my ₹4,000 personal allowance with discipline, build steadily toward a ₹25,000 student emergency buffer, transition into a technology career in Bangalore, Delhi, or Hyderabad, and gradually build diversified wealth alongside a low-cost, revenue-funded AI and software venture.",
+  "budget": {
+    "monthlyIncome": 4000,
+    "targetSavingsRatePct": 20,
+    "monthlySavings": 800,
+    "monthlyInvestments": 0,
+    "expenseRangeMin": 1750,
+    "expenseRangeMax": 2350,
+    "expenses": [
+      {
+        "id": "p-transport",
+        "category": "Transport",
+        "type": "variable",
+        "planned": 75,
+        "actual": 75,
+        "isEssential": true,
+        "note": "Midpoint of ₹50–₹100/mo range (provisionally allowance-funded)."
+      },
+      {
+        "id": "p-tech",
+        "category": "Technology and Subscriptions",
+        "type": "fixed",
+        "planned": 0,
+        "actual": 0,
+        "isEssential": false,
+        "note": "Confirmed: ₹0/month."
+      },
+      {
+        "id": "p-personal",
+        "category": "Personal Care",
+        "type": "variable",
+        "planned": 1000,
+        "actual": 1000,
+        "isEssential": true,
+        "note": "Confirmed monthly personal expense."
+      },
+      {
+        "id": "p-entertainment",
+        "category": "Entertainment",
+        "type": "variable",
+        "planned": 150,
+        "actual": 150,
+        "isEssential": false,
+        "note": "Midpoint of ₹100–₹200/mo range."
+      },
+      {
+        "id": "p-travel",
+        "category": "Travel",
+        "type": "variable",
+        "planned": 200,
+        "actual": 200,
+        "isEssential": false,
+        "note": "Midpoint of ₹100–₹300/mo range (provisionally allowance-funded)."
+      },
+      {
+        "id": "p-misc",
+        "category": "Miscellaneous",
+        "type": "variable",
+        "planned": 625,
+        "actual": 625,
+        "isEssential": false,
+        "note": "Midpoint of ₹500–₹750/mo range (provisionally allowance-funded)."
+      }
+    ]
+  },
+  "savingsStrategies": [
+    {
+      "id": "target",
+      "label": "Current Stated Target",
+      "expenses": 2050,
+      "savings": 800,
+      "buffer": 1150,
+      "savingsRatePct": 20,
+      "annualSavings": 9600,
+      "monthsTo25k": 32,
+      "note": "Stated 20% allowance saving target (not claimed as verified historical savings)."
+    },
+    {
+      "id": "improved",
+      "label": "Proposed Improved Strategy",
+      "expenses": 2050,
+      "savings": 1500,
+      "buffer": 450,
+      "savingsRatePct": 37.5,
+      "annualSavings": 18000,
+      "monthsTo25k": 17,
+      "note": "Proposed improvement — reaches ₹25,000 in 17 months (15 months faster than target)."
+    },
+    {
+      "id": "max",
+      "label": "Theoretical Maximum",
+      "expenses": 2050,
+      "savings": 1950,
+      "buffer": 0,
+      "savingsRatePct": 48.75,
+      "annualSavings": 23400,
+      "monthsTo25k": 13,
+      "note": "Theoretical ceiling leaving ₹0 monthly buffer (inflexible for unexpected small costs)."
+    }
+  ],
+  "totalStudentCosts": {
+    "monthlyAllowance": 4000,
+    "fundingSourcesStatus": "Parents separately pay college fees (₹3,00,000/yr), hostel accommodation (exact amount not disclosed), and food (~₹5,500/mo). Personal allowance (₹4,000/mo) covers personal and day-to-day expenses.",
+    "familySupported": [
+      {
+        "id": "f-college",
+        "category": "College Fees",
+        "monthlyEquivalent": 25000,
+        "annualAmount": 300000,
+        "status": "Confirmed — paid separately by parents (monthly equivalent of ₹3,00,000/yr)"
+      },
+      {
+        "id": "f-food",
+        "category": "Food Expenses",
+        "monthlyEquivalent": 5500,
+        "annualAmount": 66000,
+        "status": "Confirmed — approx. ₹5,500/mo, paid separately by parents"
+      },
+      {
+        "id": "f-hostel",
+        "category": "Hostel Accommodation",
+        "monthlyEquivalent": null,
+        "annualAmount": null,
+        "status": "Paid separately by parents — exact amount not disclosed"
+      }
+    ],
+    "items": [
+      {
+        "id": "c-college",
+        "category": "College Fees (Family-Supported)",
+        "reportedRange": "₹3,00,000/yr",
+        "midpointMonthly": 25000,
+        "basis": "Paid separately by parents (monthly equivalent)"
+      },
+      {
+        "id": "c-food",
+        "category": "Food Expenses (Family-Supported)",
+        "reportedRange": "~₹5,500/mo",
+        "midpointMonthly": 5500,
+        "basis": "Paid separately by parents"
+      },
+      {
+        "id": "c-transport",
+        "category": "Transport (Allowance-Funded)",
+        "reportedRange": "₹50–₹100",
+        "midpointMonthly": 75,
+        "basis": "Midpoint estimate (provisionally allowance-funded)"
+      },
+      {
+        "id": "c-tech",
+        "category": "Technology & Subscriptions (Allowance-Funded)",
+        "reportedRange": "₹0",
+        "midpointMonthly": 0,
+        "basis": "Confirmed ₹0/month"
+      },
+      {
+        "id": "c-personal",
+        "category": "Personal Care (Allowance-Funded)",
+        "reportedRange": "₹1,000",
+        "midpointMonthly": 1000,
+        "basis": "Confirmed personal expense"
+      },
+      {
+        "id": "c-entertainment",
+        "category": "Entertainment (Allowance-Funded)",
+        "reportedRange": "₹100–₹200",
+        "midpointMonthly": 150,
+        "basis": "Midpoint estimate"
+      },
+      {
+        "id": "c-travel",
+        "category": "Travel (Allowance-Funded)",
+        "reportedRange": "₹100–₹300",
+        "midpointMonthly": 200,
+        "basis": "Midpoint estimate (provisionally allowance-funded)"
+      },
+      {
+        "id": "c-misc",
+        "category": "Miscellaneous (Allowance-Funded)",
+        "reportedRange": "₹500–₹750",
+        "midpointMonthly": 625,
+        "basis": "Midpoint estimate (provisionally allowance-funded)"
+      }
+    ]
+  },
+  "goals": [
+    {
+      "id": "g-habit",
+      "name": "Build Consistent Saving & Budgeting Habit (20% Target)",
+      "horizon": "short",
+      "motivation": "Confirmed short-term goal: save regularly from the ₹4,000 personal allowance and maintain disciplined spending habits.",
+      "targetAmount": 9600,
+      "currentSaved": 0,
+      "targetDate": "2027-12-22",
+      "priority": "High",
+      "suggestedApproach": "First 12 months at stated ₹800/month target (₹9,600/year), assuming ₹0 starting balance. Part of the ₹25,000 emergency reserve — not a separate asset.",
+      "expectedAnnualReturnPct": 0
+    },
+    {
+      "id": "g-learn",
+      "name": "Learn Investing & Start Small When Feasible",
+      "horizon": "short",
+      "motivation": "Confirmed short-term goal: learn risk, return, liquidity, inflation, and diversification before committing capital.",
+      "targetAmount": 3000,
+      "currentSaved": 0,
+      "targetDate": "2027-12-22",
+      "priority": "Medium",
+      "suggestedApproach": "Optional learning corpus — fund separately from the ₹1,150 unallocated buffer only when affordable without delaying emergency reserves.",
+      "expectedAnnualReturnPct": 0
+    },
+    {
+      "id": "g-em-student",
+      "name": "Complete Stage 1 Student Emergency Reserve",
+      "horizon": "medium",
+      "motivation": "Confirmed ₹25,000 target. From ₹0 assumed start: 32 months at ₹800/mo, 17 months at proposed ₹1,500/mo (15 months faster), or 13 months at ₹1,950/mo ceiling.",
+      "targetAmount": 25000,
+      "currentSaved": 0,
+      "targetDate": "2029-08-22",
+      "priority": "High",
+      "suggestedApproach": "Instant-access savings account or sweep-in deposit (zero equity risk). Same reserve tracked on Emergency Fund page — not double-counted.",
+      "expectedAnnualReturnPct": 0
+    },
+    {
+      "id": "g-career-em",
+      "name": "Scale to 6-Month Professional Emergency Reserve",
+      "horizon": "medium",
+      "motivation": "Confirmed post-employment preference: 6 months of essential living expenses (illustrative ₹25,000/mo × 6 = ₹1,50,000, editable).",
+      "targetAmount": 150000,
+      "currentSaved": 0,
+      "targetDate": "2030-12-31",
+      "priority": "High",
+      "suggestedApproach": "Carry Stage 1 student reserve forward into Stage 2 — never count both as separate assets.",
+      "expectedAnnualReturnPct": 0
+    },
+    {
+      "id": "g-startup",
+      "name": "Low-Cost AI / Software Venture Seed Fund",
+      "horizon": "medium",
+      "motivation": "Confirmed aspiration: scalable AI, software, and digital services business started with minimal upfront cost and expanded via revenue.",
+      "targetAmount": 150000,
+      "currentSaved": 0,
+      "targetDate": "2032-06-30",
+      "priority": "Medium",
+      "suggestedApproach": "Proposed illustrative seed assumption — keep strictly separate from emergency reserves and retirement compounding.",
+      "expectedAnnualReturnPct": 6
+    },
+    {
+      "id": "g-long-term",
+      "name": "Long-Term Wealth & Financial Independence (Planning Scenario)",
+      "horizon": "long",
+      "motivation": "Confirmed long-term aspirations: financial independence, house, car, multiple income sources, successful business, and comfortable retirement. No specific target price or retirement age invented.",
+      "targetAmount": 10000000,
+      "currentSaved": 0,
+      "targetDate": "2048-12-31",
+      "priority": "High",
+      "suggestedApproach": "Editable illustrative planning assumption only (not a confirmed corpus target). Review alongside inflation and career growth after graduation.",
+      "expectedAnnualReturnPct": 10
+    }
+  ],
+  "emergency": {
+    "essentialMonthlyExpenses": 25000,
+    "targetMonths": 6,
+    "studentTarget": 25000,
+    "existingSavings": 0,
+    "existingSavingsDisclosed": false,
+    "monthlyContribution": 800,
+    "actionPlanNote": "Stage 1: Build toward ₹25,000 in an instant-access, low-volatility account (assumed ₹0 starting balance since existing savings are not disclosed). At ₹800/mo = 32 months; proposed ₹1,500/mo = 17 months (15 months faster); theoretical max ₹1,950/mo = 13 months. Stage 2: Carry balance forward after graduation and scale to 6 months of actual essential expenses.",
+    "useBudgetEssentials": false
+  },
+  "allocation": [
+    {
+      "id": "alloc-liquid",
+      "instrument": "Savings Account / Liquid Cash",
+      "assetClass": "Cash & Liquid",
+      "percentage": 20,
+      "timeHorizon": "0–1 year",
+      "reasoning": "Illustrative educational allocation: preserves liquidity for short-term needs and emergency buffer."
+    },
+    {
+      "id": "alloc-debt",
+      "instrument": "Deposits / Debt / Government-Backed Savings",
+      "assetClass": "Debt & Fixed Income",
+      "percentage": 25,
+      "timeHorizon": "2–5 years",
+      "reasoning": "Illustrative educational allocation: lowers volatility for medium-term goals."
+    },
+    {
+      "id": "alloc-index",
+      "instrument": "Diversified Equity Index Funds",
+      "assetClass": "Equity",
+      "percentage": 45,
+      "timeHorizon": "7+ years",
+      "reasoning": "Illustrative educational allocation: long-term growth engine once income supports investing."
+    },
+    {
+      "id": "alloc-gold",
+      "instrument": "Gold (Paper / ETF / Sovereign Forms)",
+      "assetClass": "Gold",
+      "percentage": 10,
+      "timeHorizon": "5+ years",
+      "reasoning": "Illustrative educational allocation: modest diversification sleeve."
+    }
+  ],
+  "sampleAllocationCorpus": 100000,
+  "sip": {
+    "initialInvestment": 25000,
+    "monthlyContribution": 5000,
+    "annualReturnPct": 10,
+    "years": 15,
+    "inflationPct": 6
+  },
+  "salaryScenarios": [
+    {
+      "id": "conservative",
+      "label": "Conservative",
+      "annualCompensation": 1000000,
+      "note": "Lower bound of expected range (CTC vs. gross unspecified)."
+    },
+    {
+      "id": "base",
+      "label": "Base (Midpoint)",
+      "annualCompensation": 1400000,
+      "note": "Midpoint of ₹10L–₹18L expectation — not a confirmed offer."
+    },
+    {
+      "id": "optimistic",
+      "label": "Optimistic",
+      "annualCompensation": 1800000,
+      "note": "Upper bound of expected range (CTC vs. gross unspecified)."
+    }
+  ],
+  "future": {
+    "currentAge": 19,
+    "graduationAge": 22,
+    "targetAge": 35,
+    "grossAnnualSalary": 1400000,
+    "estimatedTakeHomeRatioPct": 80,
+    "salaryGrowthPct": 8,
+    "monthlyEssentialExpenses": 25000,
+    "monthlyLifestyleExpenses": 15000,
+    "expenseInflationPct": 6,
+    "savingsAndInvestmentRatePct": 25,
+    "expectedPortfolioReturnPct": 10,
+    "existingAssets": 0,
+    "existingLiabilities": 0
+  },
+  "inflation": {
+    "currentCost": 50000,
+    "inflationRatePct": 6,
+    "years": 10
+  }
+}

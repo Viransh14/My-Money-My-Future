@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SMART Goal Calculator Widget — My Money, My Future</title>
+  <style>
+    :root { --bg:#F8F7F2; --surface:#FFFFFF; --ink:#18251E; --muted:#626B64; --forest:#234D3C; --brass:#B58B48; --rule:#E1E5DE; --loss:#9E3A34; --brass-bg:#F5EFE3; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); padding:16px; line-height:1.45; }
+    .card { background:var(--surface); border:1px solid var(--rule); border-radius:8px; padding:18px; max-width:760px; margin:0 auto; }
+    h2 { font-family:Georgia,serif; font-size:20px; font-weight:400; margin-bottom:4px; }
+    .badge { display:inline-block; background:var(--brass-bg); color:#7A5B26; border:1px solid rgba(181,139,72,.35); border-radius:99px; padding:2px 9px; font-size:11px; margin-bottom:10px; }
+    .inputs { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin:12px 0 14px; }
+    label { display:block; font-size:11px; color:var(--muted); margin-bottom:3px; font-weight:600; }
+    input { width:100%; border:1px solid var(--rule); border-radius:5px; padding:6px 8px; font-size:13px; font-variant-numeric:tabular-nums; }
+    input:focus { outline:2px solid var(--forest); border-color:var(--forest); }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin-bottom:12px; }
+    .kpi { background:var(--bg); border:1px solid var(--rule); border-radius:6px; padding:10px 12px; }
+    .kpi span { display:block; font-size:11px; color:var(--muted); }
+    .kpi strong { display:block; font-family:Georgia,serif; font-size:19px; font-weight:400; margin-top:3px; font-variant-numeric:tabular-nums; }
+    .progress { height:10px; background:var(--bg); border:1px solid var(--rule); border-radius:99px; overflow:hidden; margin:8px 0; }
+    .fill { height:100%; background:var(--forest); transition:width .2s; }
+    .note { font-size:12px; color:var(--muted); margin-top:8px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>SMART Financial Goal Calculator</h2>
+    <span class="badge">Illustrative defaults — edit to personalize</span>
+    <div class="inputs">
+      <div><label for="gName">Goal Name</label><input id="gName" type="text" value="Complete Stage 1 Student Emergency Reserve" /></div>
+      <div><label for="target">Target Amount (₹)</label><input id="target" type="number" min="0" step="1000" value="25000" /></div>
+      <div><label for="saved">Already Saved (₹)</label><input id="saved" type="number" min="0" step="500" value="0" /></div>
+      <div><label for="months">Months Remaining</label><input id="months" type="number" min="0" max="480" step="1" value="32" /></div>
+      <div><label for="rate">Assumed Return (% p.a., optional)</label><input id="rate" type="number" min="-20" max="30" step="0.5" value="0" /></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><span>Remaining Gap</span><strong id="outGap">₹0</strong></div>
+      <div class="kpi"><span>Pure Saving (0% Return)</span><strong id="outZero">₹0 / mo</strong></div>
+      <div class="kpi"><span>With Assumed Return</span><strong id="outRet" style="color:#234D3C">₹0 / mo</strong></div>
+      <div class="kpi"><span>Progress Funded</span><strong id="outPct">0%</strong></div>
+    </div>
+    <div class="progress"><div class="fill" id="bar"></div></div>
+    <p class="note" id="status"></p>
+  </div>
+  <script>
+    (function () {
+      function inr(v) { return !isFinite(v) ? '₹0' : '₹' + Math.round(v).toLocaleString('en-IN'); }
+      function calc() {
+        var target = Math.max(0, Number(document.getElementById('target').value) || 0);
+        var saved = Math.max(0, Number(document.getElementById('saved').value) || 0);
+        var n = Math.max(0, Math.round(Number(document.getElementById('months').value) || 0));
+        var annual = Math.max(-50, Math.min(50, Number(document.getElementById('rate').value) || 0));
+        var r = annual / 100 / 12;
+        var gap = Math.max(0, target - saved);
+        var pct = target > 0 ? Math.min(100, (saved / target) * 100) : (saved > 0 ? 100 : 0);
+
+        document.getElementById('outGap').textContent = inr(gap);
+        document.getElementById('outPct').textContent = pct.toFixed(1) + '%';
+        document.getElementById('bar').style.width = pct + '%';
+
+        if (target > 0 && saved >= target) {
+          document.getElementById('outZero').textContent = '₹0 / mo';
+          document.getElementById('outRet').textContent = '₹0 / mo';
+          document.getElementById('status').textContent = 'Target already fully funded.';
+          return;
+        }
+        if (n <= 0) {
+          document.getElementById('outZero').textContent = '—';
+          document.getElementById('outRet').textContent = '—';
+          document.getElementById('status').textContent = 'Enter at least 1 month remaining to compute a monthly saving schedule.';
+          return;
+        }
+        var zeroMo = gap / n;
+        var retMo = zeroMo;
+        if (Math.abs(r) > 1e-10) {
+          var f = Math.pow(1 + r, n);
+          var net = target - saved * f;
+          retMo = net <= 0 ? 0 : net / ((f - 1) / r);
+        }
+        document.getElementById('outZero').textContent = inr(zeroMo) + ' / mo';
+        document.getElementById('outRet').textContent = inr(retMo) + ' / mo';
+        document.getElementById('status').textContent =
+          'Compares pure saving (0%) against ' + annual + '% p.a. nominal monthly assumption (r = annual ÷ 12). Returns are illustrative, not guaranteed.';
+      }
+      ['target', 'saved', 'months', 'rate', 'gName'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', calc);
+      });
+      calc();
+    })();
+  </script>
+</body>
+</html>

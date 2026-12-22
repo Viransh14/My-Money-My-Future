@@ -1,0 +1,159 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Monthly Budget Calculator Widget — My Money, My Future</title>
+  <style>
+    :root { --bg:#F8F7F2; --surface:#FFFFFF; --ink:#18251E; --muted:#626B64; --forest:#234D3C; --brass:#B58B48; --rule:#E1E5DE; --gain:#2D6A4F; --loss:#9E3A34; --loss-bg:#F9ECEB; --brass-bg:#F5EFE3; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; background:var(--bg); color:var(--ink); padding:16px; line-height:1.45; }
+    .card { background:var(--surface); border:1px solid var(--rule); border-radius:8px; padding:18px; max-width:860px; margin:0 auto; }
+    h2 { font-family: Georgia, serif; font-size:20px; font-weight:400; margin-bottom:4px; }
+    .badge { display:inline-block; background:var(--brass-bg); color:#7A5B26; border:1px solid rgba(181,139,72,.35); border-radius:99px; padding:2px 9px; font-size:11px; margin-bottom:10px; }
+    .sub { font-size:12px; color:var(--muted); margin-bottom:14px; }
+    .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(160px,1fr)); gap:10px; margin-bottom:14px; }
+    .kpi { background:var(--bg); border:1px solid var(--rule); border-radius:6px; padding:10px 12px; }
+    .kpi label { font-size:11px; color:var(--muted); display:block; }
+    .kpi .val { font-family:Georgia, serif; font-size:20px; margin-top:3px; font-variant-numeric:tabular-nums; }
+    .val.pos { color:var(--gain); } .val.neg { color:var(--loss); }
+    .inputs { display:grid; grid-template-columns:repeat(auto-fit,minmax(170px,1fr)); gap:10px; margin-bottom:14px; }
+    .field label { display:block; font-size:11px; color:var(--muted); margin-bottom:3px; font-weight:600; }
+    input[type=number] { width:100%; border:1px solid var(--rule); border-radius:5px; padding:6px 8px; font-size:13px; color:var(--ink); font-variant-numeric:tabular-nums; }
+    input:focus { outline:2px solid var(--forest); border-color:var(--forest); }
+    table { width:100%; border-collapse:collapse; font-size:12px; margin-top:8px; }
+    th, td { border-bottom:1px solid var(--rule); padding:6px 6px; text-align:left; }
+    th { color:var(--muted); font-weight:600; }
+    td.num, th.num { text-align:right; font-variant-numeric:tabular-nums; }
+    .alert { background:var(--loss-bg); border:1px solid rgba(158,58,52,.35); color:var(--loss); padding:8px 10px; border-radius:6px; font-size:12px; margin-bottom:12px; display:none; }
+    .bar-wrap { height:10px; background:var(--bg); border:1px solid var(--rule); border-radius:99px; overflow:hidden; margin-top:10px; display:flex; }
+    .note { font-size:11px; color:var(--muted); margin-top:12px; }
+    button { background:var(--forest); color:#fff; border:none; border-radius:5px; padding:6px 12px; font-size:12px; cursor:pointer; }
+    .row-top { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:8px; }
+    @media (max-width:520px) { body { padding:8px; } .card { padding:12px; } }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="row-top">
+      <div>
+        <h2>Monthly Budget Calculator</h2>
+        <span class="badge">Personal allowance plan (₹4,000/mo · ₹2,050 exp · ₹800 save · ₹1,150 buffer)</span>
+      </div>
+      <button type="button" id="resetBtn">Reset Defaults</button>
+    </div>
+    <p class="sub">Accounting identity: Income = Expenses + Savings + Investments + Unallocated Surplus. Runs locally with zero data sent externally.</p>
+    <div id="deficitAlert" class="alert" role="alert"></div>
+    <div class="grid">
+      <div class="kpi"><label>Monthly Income</label><div class="val" id="kIncome">₹0</div></div>
+      <div class="kpi"><label>Total Expenses</label><div class="val" id="kExp">₹0</div></div>
+      <div class="kpi"><label>Savings Rate</label><div class="val pos" id="kRate">—</div></div>
+      <div class="kpi"><label id="kSurplusLabel">Unallocated Surplus</label><div class="val" id="kSurplus">₹0</div></div>
+    </div>
+    <div class="inputs">
+      <div class="field"><label for="income">Monthly Income / Allowance (₹)</label><input id="income" type="number" min="0" step="500" /></div>
+      <div class="field"><label for="savings">Monthly Savings (₹)</label><input id="savings" type="number" min="0" step="250" /></div>
+      <div class="field"><label for="investments">Monthly Investments (₹)</label><input id="investments" type="number" min="0" step="250" /></div>
+    </div>
+    <div style="overflow-x:auto">
+      <table>
+        <thead><tr><th>Expense Category</th><th>Type</th><th class="num">Actual Monthly (₹)</th><th class="num">Share</th></tr></thead>
+        <tbody id="catBody"></tbody>
+      </table>
+    </div>
+    <div class="bar-wrap" aria-label="Allocation bar">
+      <div id="barExp" style="background:#B58B48;height:100%"></div>
+      <div id="barSav" style="background:#234D3C;height:100%"></div>
+      <div id="barInv" style="background:#6F9483;height:100%"></div>
+    </div>
+    <p class="note" id="summaryNote"></p>
+  </div>
+  <script>
+    (function () {
+      var KEY = 'mmmf_widget_budget_v3';
+      var defaults = {"income":4000,"savings":800,"investments":0,"items":[{"id":"p-transport","name":"Transport","type":"Variable","amount":75},{"id":"p-tech","name":"Technology and Subscriptions","type":"Fixed","amount":0},{"id":"p-personal","name":"Personal Care","type":"Variable","amount":1000},{"id":"p-entertainment","name":"Entertainment","type":"Variable","amount":150},{"id":"p-travel","name":"Travel","type":"Variable","amount":200},{"id":"p-misc","name":"Miscellaneous","type":"Variable","amount":625}]};
+      function clone(o) { return JSON.parse(JSON.stringify(o)); }
+      function load() { try { var r = localStorage.getItem(KEY); return r ? JSON.parse(r) : clone(defaults); } catch (e) { return clone(defaults); } }
+      function save(s) { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+      function inr(v) {
+        if (!isFinite(v)) return '₹0';
+        var sign = v < 0 ? '−' : '';
+        return sign + '₹' + Math.round(Math.abs(v)).toLocaleString('en-IN');
+      }
+      var state = load();
+      var elInc = document.getElementById('income');
+      var elSav = document.getElementById('savings');
+      var elInv = document.getElementById('investments');
+      var tbody = document.getElementById('catBody');
+
+      function buildRows() {
+        tbody.innerHTML = '';
+        state.items.forEach(function (it, idx) {
+          var tr = document.createElement('tr');
+          tr.innerHTML = '<td>' + it.name + '</td><td style="color:#626B64">' + it.type +
+            '</td><td class="num"><input type="number" min="0" step="100" data-idx="' + idx +
+            '" value="' + it.amount + '" style="width:105px;text-align:right;padding:4px 6px" aria-label="' + it.name + '"/></td>' +
+            '<td class="num" id="sh-' + idx + '">0%</td>';
+          tbody.appendChild(tr);
+        });
+        tbody.querySelectorAll('input').forEach(function (inp) {
+          inp.addEventListener('input', function () {
+            var i = Number(inp.getAttribute('data-idx'));
+            state.items[i].amount = Math.max(0, Number(inp.value) || 0);
+            render();
+          });
+        });
+      }
+
+      function render() {
+        var inc = Math.max(0, Number(state.income) || 0);
+        var sav = Math.max(0, Number(state.savings) || 0);
+        var inv = Math.max(0, Number(state.investments) || 0);
+        var exp = state.items.reduce(function (s, it) { return s + Math.max(0, Number(it.amount) || 0); }, 0);
+        var surplus = inc - (exp + sav + inv);
+        document.getElementById('kIncome').textContent = inr(inc);
+        document.getElementById('kExp').textContent = inr(exp);
+        document.getElementById('kRate').textContent = inc > 0 ? (((sav + inv) / inc) * 100).toFixed(1) + '%' : '—';
+        var ks = document.getElementById('kSurplus');
+        ks.textContent = inr(surplus);
+        ks.className = 'val ' + (surplus < 0 ? 'neg' : 'pos');
+        document.getElementById('kSurplusLabel').textContent = surplus < 0 ? 'Budget Deficit' : 'Unallocated Surplus';
+
+        var alert = document.getElementById('deficitAlert');
+        if (surplus < 0) {
+          alert.style.display = 'block';
+          alert.textContent = 'Deficit warning: outflows exceed income by ' + inr(Math.abs(surplus)) + '. Adjust expenses or contributions.';
+        } else {
+          alert.style.display = 'none';
+        }
+
+        state.items.forEach(function (it, idx) {
+          var el = document.getElementById('sh-' + idx);
+          if (el) el.textContent = exp > 0 ? ((it.amount / exp) * 100).toFixed(1) + '%' : '0%';
+        });
+
+        var denom = Math.max(inc, exp + sav + inv, 1);
+        document.getElementById('barExp').style.width = ((exp / denom) * 100) + '%';
+        document.getElementById('barSav').style.width = ((sav / denom) * 100) + '%';
+        document.getElementById('barInv').style.width = ((inv / denom) * 100) + '%';
+
+        document.getElementById('summaryNote').textContent =
+          'Check: ' + inr(exp) + ' + ' + inr(sav) + ' + ' + inr(inv) + ' + (' + inr(surplus) + ') = ' + inr(inc) +
+          '. Gold = Expenses, Deep Green = Savings, Sage = Investments.';
+        save(state);
+      }
+
+      elInc.value = state.income; elSav.value = state.savings; elInv.value = state.investments;
+      elInc.addEventListener('input', function () { state.income = Math.max(0, Number(elInc.value) || 0); render(); });
+      elSav.addEventListener('input', function () { state.savings = Math.max(0, Number(elSav.value) || 0); render(); });
+      elInv.addEventListener('input', function () { state.investments = Math.max(0, Number(elInv.value) || 0); render(); });
+      document.getElementById('resetBtn').addEventListener('click', function () {
+        state = clone(defaults);
+        elInc.value = state.income; elSav.value = state.savings; elInv.value = state.investments;
+        buildRows(); render();
+      });
+      buildRows(); render();
+    })();
+  </script>
+</body>
+</html>

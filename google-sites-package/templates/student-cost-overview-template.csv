@@ -1,0 +1,13 @@
+Category,Reported_Range,Estimated_Monthly_INR,Annualized_INR,Funding_Or_Status
+"College Fees (Family-Supported)","₹3,00,000/yr",25000,=C2*12,"Paid separately by parents (monthly equivalent)"
+"Food Expenses (Family-Supported)","~₹5,500/mo",5500,=C3*12,"Paid separately by parents"
+"Transport (Allowance-Funded)","₹50–₹100",75,=C4*12,"Midpoint estimate (provisionally allowance-funded)"
+"Technology & Subscriptions (Allowance-Funded)","₹0",0,=C5*12,"Confirmed ₹0/month"
+"Personal Care (Allowance-Funded)","₹1,000",1000,=C6*12,"Confirmed personal expense"
+"Entertainment (Allowance-Funded)","₹100–₹200",150,=C7*12,"Midpoint estimate"
+"Travel (Allowance-Funded)","₹100–₹300",200,=C8*12,"Midpoint estimate (provisionally allowance-funded)"
+"Miscellaneous (Allowance-Funded)","₹500–₹750",625,=C9*12,"Midpoint estimate (provisionally allowance-funded)"
+TOTAL KNOWN EXPENDITURE (EXCL. HOSTEL),,=SUM(C2:C9),=SUM(D2:D9),"Known personal ₹2,050 + family-supported ₹30,500 = ₹32,550/mo (₹3,90,600/yr)"
+Known Family-Supported Subtotal,,30500,366000,"College fees ₹25,000/mo + Food ₹5,500/mo (paid separately by parents)"
+Personal Allowance-Funded Expenses,,2050,24600,"Range ₹1,750–₹2,350/mo (paid from ₹4,000 allowance)"
+Hostel Accommodation,,Not disclosed,Not disclosed,"Paid separately by parents"

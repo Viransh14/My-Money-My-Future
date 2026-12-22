@@ -1,0 +1,6 @@
+Instrument,Asset_Class,Target_Allocation_Pct,Sample_Corpus_INR,Allocated_Amount_INR,Time_Horizon,Reasoning
+"Savings Account / Liquid Cash","Cash & Liquid",20,100000,=D2*C2/100,"0–1 year","Illustrative educational allocation: preserves liquidity for short-term needs and emergency buffer."
+"Deposits / Debt / Government-Backed Savings","Debt & Fixed Income",25,100000,=D3*C3/100,"2–5 years","Illustrative educational allocation: lowers volatility for medium-term goals."
+"Diversified Equity Index Funds","Equity",45,100000,=D4*C4/100,"7+ years","Illustrative educational allocation: long-term growth engine once income supports investing."
+"Gold (Paper / ETF / Sovereign Forms)","Gold",10,100000,=D5*C5/100,"5+ years","Illustrative educational allocation: modest diversification sleeve."
+TOTAL,,=SUM(C2:C5),100000,=SUM(E2:E5),,"Illustrative educational portfolio — must total 100%"

@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Investment Allocation Widget — My Money, My Future</title>
+  <style>
+    :root { --bg:#F8F7F2; --surface:#FFFFFF; --ink:#18251E; --muted:#626B64; --forest:#234D3C; --brass:#B58B48; --rule:#E1E5DE; --loss:#9E3A34; --loss-bg:#F9ECEB; --gain:#2D6A4F; --gain-bg:#EBF3EE; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); padding:16px; line-height:1.45; }
+    .card { background:var(--surface); border:1px solid var(--rule); border-radius:8px; padding:18px; max-width:740px; margin:0 auto; }
+    h2 { font-family:Georgia,serif; font-size:20px; font-weight:400; margin-bottom:4px; }
+    .sub { font-size:12px; color:var(--muted); margin-bottom:10px; }
+    .status { font-size:12px; padding:8px 10px; border-radius:6px; margin-bottom:12px; border:1px solid; }
+    .status.ok { background:var(--gain-bg); color:var(--gain); border-color:rgba(45,106,79,.35); }
+    .status.err { background:var(--loss-bg); color:var(--loss); border-color:rgba(158,58,52,.35); }
+    table { width:100%; border-collapse:collapse; font-size:12.5px; }
+    th, td { border-bottom:1px solid var(--rule); padding:7px 6px; text-align:left; }
+    th.num, td.num { text-align:right; font-variant-numeric:tabular-nums; }
+    input[type=number] { width:90px; border:1px solid var(--rule); border-radius:5px; padding:4px 6px; text-align:right; font-size:12.5px; font-variant-numeric:tabular-nums; }
+    .bar { height:12px; display:flex; border-radius:99px; overflow:hidden; border:1px solid var(--rule); margin-top:12px; background:var(--bg); }
+    .top { display:flex; justify-content:space-between; flex-wrap:wrap; gap:10px; align-items:end; margin-bottom:10px; }
+    label { font-size:11px; color:var(--muted); display:block; font-weight:600; margin-bottom:2px; }
+    .note { font-size:11px; color:var(--muted); margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="top">
+      <div>
+        <h2>Illustrative Investment Allocation</h2>
+        <p class="sub">Educational illustration only — must total exactly 100% (no auto-normalization).</p>
+      </div>
+      <div>
+        <label for="corpus">Sample Corpus (₹)</label>
+        <input id="corpus" type="number" min="0" step="10000" value="100000" style="width:130px" />
+      </div>
+    </div>
+    <div id="status" class="status ok" role="status">Allocation totals 100%.</div>
+    <table>
+      <thead><tr><th>Asset Bucket</th><th class="num">Target (%)</th><th class="num">Amount (₹)</th></tr></thead>
+      <tbody>
+        <tr><td>Savings Account / Liquid Cash (0–1 yr)</td><td class="num"><input id="p0" type="number" min="0" max="100" step="5" value="20" /></td><td class="num" id="a0">₹0</td></tr>
+        <tr><td>Deposits / Debt / Govt. Savings (2–5 yrs)</td><td class="num"><input id="p1" type="number" min="0" max="100" step="5" value="25" /></td><td class="num" id="a1">₹0</td></tr>
+        <tr><td>Equity Index Funds (7+ yrs)</td><td class="num"><input id="p2" type="number" min="0" max="100" step="5" value="45" /></td><td class="num" id="a2">₹0</td></tr>
+        <tr><td>Gold (ETF / Paper / Sovereign, 5+ yrs)</td><td class="num"><input id="p3" type="number" min="0" max="100" step="5" value="10" /></td><td class="num" id="a3">₹0</td></tr>
+      </tbody>
+      <tfoot>
+        <tr style="font-weight:600"><td>Total Allocated</td><td class="num" id="pSum">100%</td><td class="num" id="aSum">₹1,00,000</td></tr>
+      </tfoot>
+    </table>
+    <div class="bar" aria-label="Allocation bar">
+      <div id="b0" style="background:#234D3C;height:100%"></div>
+      <div id="b1" style="background:#5C8271;height:100%"></div>
+      <div id="b2" style="background:#B58B48;height:100%"></div>
+      <div id="b3" style="background:#8F9B94;height:100%"></div>
+    </div>
+    <p class="note">Not personal investment advice. Adjust only as an academic exercise.</p>
+  </div>
+  <script>
+    (function () {
+      function inr(v) { return '₹' + Math.round(v).toLocaleString('en-IN'); }
+      function render() {
+        var corpus = Math.max(0, Number(document.getElementById('corpus').value) || 0);
+        var vals = [0,1,2,3].map(function (i) { return Number(document.getElementById('p' + i).value); });
+        var invalid = vals.some(function (v) { return !isFinite(v) || v < 0 || v > 100; });
+        var sum = vals.reduce(function (s, v) { return s + (isFinite(v) ? v : 0); }, 0);
+        var denom = Math.max(sum, 100, 1);
+        vals.forEach(function (v, i) {
+          var safe = isFinite(v) && v >= 0 ? v : 0;
+          document.getElementById('a' + i).textContent = inr((corpus * safe) / 100);
+          document.getElementById('b' + i).style.width = ((safe / denom) * 100) + '%';
+        });
+        document.getElementById('pSum').textContent = sum.toFixed(1).replace(/\.0$/, '') + '%';
+        document.getElementById('aSum').textContent = inr((corpus * sum) / 100);
+        var st = document.getElementById('status');
+        if (invalid) {
+          st.className = 'status err';
+          st.textContent = 'Every percentage must be between 0% and 100%.';
+        } else if (Math.abs(sum - 100) < 0.01) {
+          st.className = 'status ok';
+          st.textContent = 'Allocation totals exactly 100%.';
+        } else {
+          st.className = 'status err';
+          st.textContent = 'Allocation totals ' + sum.toFixed(1) + '% — adjust manually to equal exactly 100%.';
+        }
+      }
+      ['corpus','p0','p1','p2','p3'].forEach(function (id) { document.getElementById(id).addEventListener('input', render); });
+      render();
+    })();
+  </script>
+</body>
+</html>

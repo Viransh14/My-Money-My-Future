@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Emergency Fund Calculator Widget — My Money, My Future</title>
+  <style>
+    :root { --bg:#F8F7F2; --surface:#FFFFFF; --ink:#18251E; --muted:#626B64; --forest:#234D3C; --brass:#B58B48; --rule:#E1E5DE; --brass-bg:#F5EFE3; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); padding:16px; line-height:1.45; }
+    .card { background:var(--surface); border:1px solid var(--rule); border-radius:8px; padding:18px; max-width:740px; margin:0 auto; }
+    h2 { font-family:Georgia,serif; font-size:20px; font-weight:400; margin-bottom:4px; }
+    .badge { display:inline-block; background:var(--brass-bg); color:#7A5B26; border:1px solid rgba(181,139,72,.35); border-radius:99px; padding:2px 9px; font-size:11px; margin-bottom:10px; }
+    .inputs { display:grid; grid-template-columns:repeat(auto-fit,minmax(155px,1fr)); gap:10px; margin:12px 0; }
+    label { display:block; font-size:11px; color:var(--muted); margin-bottom:3px; font-weight:600; }
+    input { width:100%; border:1px solid var(--rule); border-radius:5px; padding:6px 8px; font-size:13px; font-variant-numeric:tabular-nums; }
+    .kpis { display:grid; grid-template-columns:repeat(auto-fit,minmax(150px,1fr)); gap:10px; margin:12px 0; }
+    .kpi { background:var(--bg); border:1px solid var(--rule); border-radius:6px; padding:10px 12px; }
+    .kpi span { display:block; font-size:11px; color:var(--muted); }
+    .kpi strong { display:block; font-family:Georgia,serif; font-size:19px; font-weight:400; margin-top:3px; font-variant-numeric:tabular-nums; }
+    .bar-bg { height:10px; background:var(--bg); border:1px solid var(--rule); border-radius:99px; overflow:hidden; margin-top:6px; }
+    .bar-fill { height:100%; background:var(--forest); }
+    .compare { display:grid; grid-template-columns:1fr 1fr; gap:10px; margin-top:12px; font-size:12px; }
+    .box { border:1px solid var(--rule); border-radius:6px; padding:10px; background:var(--bg); }
+    .note { font-size:12px; color:var(--muted); margin-top:10px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Emergency Fund Calculator</h2>
+    <span class="badge">Formula: Essential Monthly Expenses × Target Months</span>
+    <div class="inputs">
+      <div><label for="ess">Essential Expenses / mo (₹)</label><input id="ess" type="number" min="0" step="500" value="8333" /></div>
+      <div><label for="mos">Target Months</label><input id="mos" type="number" min="0" max="36" step="1" value="3" /></div>
+      <div><label for="ex">Existing Savings (₹)</label><input id="ex" type="number" min="0" step="500" value="0" /></div>
+      <div><label for="con">Monthly Contribution (₹)</label><input id="con" type="number" min="0" step="250" value="800" /></div>
+    </div>
+    <div class="kpis">
+      <div class="kpi"><span>Target Reserve</span><strong id="kTgt">₹0</strong></div>
+      <div class="kpi"><span>Remaining Gap</span><strong id="kGap">₹0</strong></div>
+      <div class="kpi"><span>Funded (%)</span><strong id="kPct" style="color:#234D3C">0%</strong></div>
+      <div class="kpi"><span>Time Required</span><strong id="kTime">—</strong></div>
+    </div>
+    <div class="bar-bg"><div id="bar" class="bar-fill"></div></div>
+    <div class="compare">
+      <div class="box"><strong>3-Month Reserve (Student ref.)</strong><div id="c3" style="font-family:Georgia,serif;font-size:17px;margin-top:3px">₹0</div></div>
+      <div class="box"><strong>6-Month Reserve (Salaried ref.)</strong><div id="c6" style="font-family:Georgia,serif;font-size:17px;margin-top:3px">₹0</div></div>
+    </div>
+    <p class="note" id="msg"></p>
+  </div>
+  <script>
+    (function () {
+      function inr(v) { return '₹' + Math.round(v).toLocaleString('en-IN'); }
+      function render() {
+        var ess = Math.max(0, Number(document.getElementById('ess').value) || 0);
+        var mos = Math.max(0, Math.min(36, Number(document.getElementById('mos').value) || 0));
+        var ex = Math.max(0, Number(document.getElementById('ex').value) || 0);
+        var con = Math.max(0, Number(document.getElementById('con').value) || 0);
+        var tgt = ess * mos;
+        var gap = Math.max(0, tgt - ex);
+        var pct = tgt > 0 ? Math.min(100, (ex / tgt) * 100) : (ex > 0 ? 100 : 0);
+
+        document.getElementById('kTgt').textContent = inr(tgt);
+        document.getElementById('kGap').textContent = inr(gap);
+        document.getElementById('kPct').textContent = pct.toFixed(1) + '%';
+        document.getElementById('bar').style.width = pct + '%';
+        document.getElementById('c3').textContent = inr(ess * 3) + ' (gap: ' + inr(Math.max(0, ess * 3 - ex)) + ')';
+        document.getElementById('c6').textContent = inr(ess * 6) + ' (gap: ' + inr(Math.max(0, ess * 6 - ex)) + ')';
+
+        if (tgt > 0 && ex >= tgt) {
+          document.getElementById('kTime').textContent = 'Achieved';
+          document.getElementById('msg').textContent = 'Emergency fund target is already fully funded.';
+        } else if (con <= 0 && gap > 0) {
+          document.getElementById('kTime').textContent = 'No schedule';
+          document.getElementById('msg').textContent = 'Enter a positive monthly contribution to estimate funding time.';
+        } else if (gap === 0) {
+          document.getElementById('kTime').textContent = '—';
+          document.getElementById('msg').textContent = 'Enter essential expenses and target months.';
+        } else {
+          var m = Math.ceil(gap / con);
+          document.getElementById('kTime').textContent = m + (m === 1 ? ' month' : ' months');
+          document.getElementById('msg').textContent = 'Keep emergency funds strictly in liquid, low-volatility accounts (excluding interest in estimate).';
+        }
+      }
+      ['ess', 'mos', 'ex', 'con'].forEach(function (id) { document.getElementById(id).addEventListener('input', render); });
+      render();
+    })();
+  </script>
+</body>
+</html>

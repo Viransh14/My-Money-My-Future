@@ -1,0 +1,13 @@
+Category,Type,Essential,Monthly_Planned_INR,Monthly_Actual_Estimate_INR,Variance_INR,Notes
+"Transport",Variable,Yes,75,75,=D2-E2,"Midpoint of ₹50–₹100/mo range (provisionally allowance-funded)."
+"Technology and Subscriptions",Fixed,No,0,0,=D3-E3,"Confirmed: ₹0/month."
+"Personal Care",Variable,Yes,1000,1000,=D4-E4,"Confirmed monthly personal expense."
+"Entertainment",Variable,No,150,150,=D5-E5,"Midpoint of ₹100–₹200/mo range."
+"Travel",Variable,No,200,200,=D6-E6,"Midpoint of ₹100–₹300/mo range (provisionally allowance-funded)."
+"Miscellaneous",Variable,No,625,625,=D7-E7,"Midpoint of ₹500–₹750/mo range (provisionally allowance-funded)."
+TOTAL PERSONAL EXPENSES,,,=SUM(D2:D7),=SUM(E2:E7),=SUM(F2:F7),"Range ₹1,750–₹2,350/mo (midpoint ₹2,050; 51.25% of allowance)"
+Monthly Personal Allowance,,,4000,4000,,"Confirmed (₹48,000/yr)"
+Target Monthly Savings (20%),,,800,800,,"₹9,600/yr (not an expense)"
+Monthly Investments,,,0,0,,"Start small when financially feasible"
+Unallocated Surplus,,,=D9-(D8+D10+D11),=E9-(E8+E10+E11),,"₹1,150/mo (₹13,800/yr; 28.75% of allowance)"
+Target Savings Rate (%),,,=IF(D9>0,(D10+D11)/D9*100,0),=IF(E9>0,(E10+E11)/E9*100,0),,"20% stated target"

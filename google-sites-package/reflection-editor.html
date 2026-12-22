@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Key Reflections Word Counter — My Money, My Future</title>
+  <style>
+    :root { --bg:#F8F7F2; --surface:#FFFFFF; --ink:#18251E; --muted:#626B64; --forest:#234D3C; --brass:#B58B48; --rule:#E1E5DE; --gain:#2D6A4F; --gain-bg:#EBF3EE; --loss:#9E3A34; --loss-bg:#F9ECEB; --brass-bg:#F5EFE3; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { font-family:system-ui,-apple-system,"Segoe UI",sans-serif; background:var(--bg); color:var(--ink); padding:16px; line-height:1.45; }
+    .card { background:var(--surface); border:1px solid var(--rule); border-radius:8px; padding:18px; max-width:740px; margin:0 auto; }
+    .head { display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px; margin-bottom:10px; }
+    h2 { font-family:Georgia,serif; font-size:20px; font-weight:400; }
+    .pill { font-size:11.5px; font-weight:600; padding:4px 10px; border-radius:99px; border:1px solid; font-variant-numeric:tabular-nums; }
+    .pill.wait { background:var(--brass-bg); color:#7A5B26; border-color:rgba(181,139,72,.35); }
+    .pill.ok { background:var(--gain-bg); color:var(--gain); border-color:rgba(45,106,79,.35); }
+    .pill.over { background:var(--loss-bg); color:var(--loss); border-color:rgba(158,58,52,.35); }
+    ol { font-size:12px; color:var(--muted); padding-left:18px; margin-bottom:12px; }
+    textarea { width:100%; border:1px solid var(--rule); border-radius:6px; padding:10px; font-family:Georgia,serif; font-size:14px; line-height:1.55; color:var(--ink); resize:vertical; min-height:160px; }
+    textarea:focus { outline:2px solid var(--forest); border-color:var(--forest); }
+    .bar { height:6px; background:var(--bg); border:1px solid var(--rule); border-radius:99px; overflow:hidden; margin-top:10px; }
+    .fill { height:100%; transition:width .15s; }
+    .note { font-size:11px; color:var(--muted); margin-top:8px; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <div class="head">
+      <h2>Key Reflections and Learnings</h2>
+      <span id="badge" class="pill wait">0 words</span>
+    </div>
+    <ol>
+      <li>What have I learned about managing money?</li>
+      <li>How is my perspective on saving, investing, and financial independence evolving?</li>
+      <li>What practical financial habit or decision do I want to improve next?</li>
+    </ol>
+    <textarea id="txt" placeholder="Record your personal reflections here..."></textarea>
+    <div class="bar"><div id="fill" class="fill" style="width:0%;background:#B58B48"></div></div>
+    <p class="note">Stored locally in your browser when permitted by the page container. Private by design.</p>
+  </div>
+  <script>
+    (function () {
+      var KEY = 'mmmf_widget_reflection_v1';
+      var el = document.getElementById('txt');
+      try { var s = localStorage.getItem(KEY); if (s) el.value = s; } catch (e) {}
+      function update() {
+        var text = el.value.trim();
+        var words = text ? text.split(/\s+/).filter(Boolean).length : 0;
+        var b = document.getElementById('badge');
+        var f = document.getElementById('fill');
+        f.style.width = Math.min(100, (words / 200) * 100) + '%';
+        if (words >= 150 && words <= 200) {
+          b.className = 'pill ok'; b.textContent = words + ' words'; f.style.background = '#2D6A4F';
+        } else if (words > 200) {
+          b.className = 'pill ok'; b.textContent = words + ' words'; f.style.background = '#234D3C';
+        } else {
+          b.className = 'pill wait'; b.textContent = words + (words === 1 ? ' word' : ' words'); f.style.background = '#B58B48';
+        }
+        try { localStorage.setItem(KEY, el.value); } catch (e) {}
+      }
+      el.addEventListener('input', update);
+      update();
+    })();
+  </script>
+</body>
+</html>
