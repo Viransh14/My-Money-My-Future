@@ -27,3 +27,5 @@ npm run build      # Typecheck + production build to dist/
 ## Academic Integrity Notice
 
 All default rupee values in this repository are **clearly labelled illustrative placeholders**. No personal financial details, bank numbers, actual savings, or fictional personal reflections are fabricated. Complete `PERSONALIZATION_QUESTIONNAIRE.md` and write your own authentic 150–200-word **Key Reflections and Learnings** before submitting your native Google Site.
+
+Suggestions, improvements, and feedback are welcome.
